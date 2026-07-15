@@ -4,20 +4,37 @@ set -e
 
 cd work/extracted
 
-echo "Mencari file ISO/PKG..."
+echo "=== Memeriksa hasil extract ==="
 
-FILE=$(find . \( -iname "*.iso" -o -iname "*.pkg" \) | head -n 1)
+ITEM_COUNT=$(find . -mindepth 1 -maxdepth 1 | wc -l)
 
-if [ -z "$FILE" ]; then
-    echo "Tidak ditemukan file ISO atau PKG."
+if [ "$ITEM_COUNT" -eq 0 ]; then
+    echo "Folder hasil extract kosong!"
     exit 1
 fi
 
-echo "Mengupload: $FILE"
+TARGET=$(find . -mindepth 1 -maxdepth 1 | head -n 1)
 
-RESPONSE=$(curl -s \
-  -H "Authorization: Bearer $PIXELDRAIN_API_KEY" \
-  -T "$FILE" \
-  https://pixeldrain.com/api/file)
+if [ -f "$TARGET" ]; then
+    echo "File ditemukan:"
+    echo "$TARGET"
 
-echo "$RESPONSE"
+    FILE_TO_UPLOAD="$TARGET"
+
+else
+    echo "Folder ditemukan:"
+    echo "$TARGET"
+
+    echo "Membuat ZIP sementara..."
+
+    zip -r upload.zip "$(basename "$TARGET")"
+
+    FILE_TO_UPLOAD="upload.zip"
+fi
+
+echo "Upload ke Pixeldrain..."
+
+curl \
+    -T "$FILE_TO_UPLOAD" \
+    -H "Authorization: Bearer $PIXELDRAIN_API_KEY" \
+    https://pixeldrain.com/api/file
