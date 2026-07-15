@@ -1,0 +1,22 @@
+name: Cloud Extractor
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_link:
+        description: "Google Drive Link"
+        required: true
+        type: string
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show input
+        run: |
+          echo "Google Drive Link:"
+          echo "${{ github.event.inputs.drive_link }}"
