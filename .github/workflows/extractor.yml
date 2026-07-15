@@ -1,22 +1,42 @@
-name: Cloud Extractor
+name: CloudExtractor
 
 on:
   workflow_dispatch:
     inputs:
-      drive_link:
-        description: "Google Drive Link"
+      drive_url:
+        description: "Google Drive File URL"
         required: true
         type: string
 
 jobs:
-  test:
+  extract:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Show input
+      - name: Install Packages
         run: |
-          echo "Google Drive Link:"
-          echo "${{ github.event.inputs.drive_link }}"
+          sudo apt update
+          sudo apt install -y p7zip-full unzip unrar curl wget jq
+
+      - name: Give Permission
+        run: |
+          chmod +x scripts/*.sh
+
+      - name: Download File
+        env:
+          DRIVE_URL: ${{ github.event.inputs.drive_url }}
+        run: |
+          ./scripts/download.sh
+
+      - name: Extract File
+        run: |
+          ./scripts/extract.sh
+
+      - name: Upload to Pixeldrain
+        env:
+          PIXELDRAIN_API_KEY: ${{ secrets.PIXELDRAIN_API_KEY }}
+        run: |
+          ./scripts/upload_pixeldrain.sh
